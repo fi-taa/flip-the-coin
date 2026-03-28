@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      href="resources/favicon.ico"
+      type="image/x-icon"
+      sizes="96x96"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Flip the coin | devChallenges.io</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "Montserrat", system-ui, sans-serif;
+        background: #3e485e;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px 80px;
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+        max-width: 360px;
+      }
+
+      h1 {
+        font-size: clamp(1.75rem, 5vw, 2.25rem);
+        font-weight: 700;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25), 0 3px 8px rgba(0, 0, 0, 0.35);
+        letter-spacing: -0.02em;
+      }
+
+      .hint {
+        font-size: 0.95rem;
+        font-weight: 500;
+        line-height: 1.45;
+        opacity: 0.95;
+      }
+
+      .coin-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        margin-top: 8px;
+      }
+
+      .shadow-wrap {
+        width: 100px;
+        height: 8px;
+        flex-shrink: 0;
+        order: 2;
+      }
+
+      .shadow-wrap img {
+        display: block;
+        width: 100%;
+        height: auto;
+        opacity: 0.85;
+      }
+
+      .coin-trigger {
+        order: 1;
+        cursor: pointer;
+        border: none;
+        background: none;
+        padding: 0;
+        border-radius: 50%;
+        transition: transform 0.2s ease;
+      }
+
+      .coin-trigger:hover:not(:disabled) {
+        transform: scale(1.04);
+      }
+
+      .coin-trigger:focus-visible {
+        outline: 2px solid #5e9bff;
+        outline-offset: 6px;
+      }
+
+      .coin-trigger:disabled {
+        cursor: wait;
+        opacity: 0.9;
+      }
+
+      .coin-3d {
+        width: 160px;
+        height: 160px;
+        perspective: 900px;
+      }
+
+      .coin-spin {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 1.1s cubic-bezier(0.45, 0.02, 0.2, 1);
+      }
+
+      .face {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+
+      .face img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .face--back {
+        transform: rotateY(180deg);
+      }
+
+      .result {
+        font-size: 1.35rem;
+        font-weight: 700;
+        min-height: 1.5em;
+      }
+
+      .random-btn {
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #fff;
+        background: #2073b7;
+        border: none;
+        border-radius: 14px;
+        padding: 14px 36px;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #155a91;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      }
+
+      .random-btn:hover:not(:disabled) {
+        transform: scale(1.03);
+        background: #2586d4;
+      }
+
+      .random-btn:active:not(:disabled) {
+        transform: translateY(3px) scale(1.02);
+        box-shadow: 0 1px 0 #155a91;
+      }
+
+      .random-btn:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+
+      .random-btn:disabled {
+        opacity: 0.75;
+        cursor: wait;
+      }
+
+      .author-info {
+        position: fixed;
+        bottom: 16px;
+        left: 0;
+        right: 0;
+        font-size: 13px;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.55);
+      }
+
+      .author-info a {
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+      }
+
+      .author-info a:hover {
+        text-decoration: underline;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .coin-spin {
+          transition-duration: 0.01ms;
+        }
+
+        .coin-trigger:hover:not(:disabled),
+        .random-btn:hover:not(:disabled) {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <h1>Flip the coin</h1>
+      <p class="hint">Press the coin or the button to flip the coin</p>
+
+      <div class="coin-stack">
+        <button
+          type="button"
+          class="coin-trigger"
+          id="coinTrigger"
+          aria-label="Flip the coin"
+        >
+          <div class="coin-3d">
+            <div class="coin-spin" id="coinSpin">
+              <div class="face face--front">
+                <img src="resources/heads.svg" width="160" height="160" alt="" />
+              </div>
+              <div class="face face--back">
+                <img src="resources/tails.svg" width="160" height="160" alt="" />
+              </div>
+            </div>
+          </div>
+        </button>
+        <div class="shadow-wrap" aria-hidden="true">
+          <img src="resources/shadow.svg" width="100" height="8" alt="" />
+        </div>
+      </div>
+
+      <p class="result" id="result" aria-live="polite">Heads</p>
+
+      <button type="button" class="random-btn" id="randomBtn">Random</button>
+    </main>
+
+    <div class="author-info">
+      Coded by <a href="#">Fita Wegene</a> | Challenge by
+      <a href="https://www.devchallenges.io?ref=challenge" target="_blank" rel="noreferrer"
+        >devChallenges.io</a
+      >.
+    </div>
+
+    <script>
+      (function () {
+        const coinSpin = document.getElementById("coinSpin");
+        const coinTrigger = document.getElementById("coinTrigger");
+        const randomBtn = document.getElementById("randomBtn");
+        const resultEl = document.getElementById("result");
+
+        let currentRotation = 0;
+        let isFlipping = false;
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        const durationMs = reducedMotion ? 50 : 1100;
+
+        function setBusy(busy) {
+          isFlipping = busy;
+          coinTrigger.disabled = busy;
+          randomBtn.disabled = busy;
+        }
+
+        function flip() {
+          if (isFlipping) return;
+          setBusy(true);
+          const isHeads = Math.random() < 0.5;
+          const desiredDeg = isHeads ? 0 : 180;
+          const mod = ((currentRotation % 360) + 360) % 360;
+          const adjust = (desiredDeg - mod + 360) % 360;
+          currentRotation += 1080 + adjust;
+          coinSpin.style.transform = "rotateY(" + currentRotation + "deg)";
+          window.setTimeout(function () {
+            resultEl.textContent = isHeads ? "Heads" : "Tails";
+            setBusy(false);
+          }, durationMs);
+        }
+
+        coinTrigger.addEventListener("click", flip);
+        randomBtn.addEventListener("click", flip);
+      })();
+    </script>
+  </body>
+</html>
